@@ -6,6 +6,8 @@ import lombok.Data;
 import java.time.Instant;
 import java.util.UUID;
 
+import java.util.List;
+
 @Entity
 @Data
 @Table(name = "users")
@@ -32,6 +34,14 @@ public class UserEntity {
 
     @Column(name = "token_scopes", length = 500)
     private String tokenScopes;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "user_email_ids",
+            joinColumns = @JoinColumn(name = "user_id")
+    )
+    @Column(name = "email_ids")
+    private List<String> emailIds;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

@@ -1,5 +1,7 @@
 package com.llm.JavaLLMBackend.client;
 
+import com.llm.JavaLLMBackend.dto.EmailBody;
+import com.llm.JavaLLMBackend.services.RedisService;
 import com.llm.JavaLLMBackend.utils.CommonUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +17,9 @@ public class GithubClient {
 
     @Autowired
     private CommonUtils commonUtils;
+
+    @Autowired
+    private RedisService redisService;
 
     private List<Map<String,Object>> listMap = new ArrayList<>();
     private Map<String,Object> map = new HashMap<>();
@@ -46,6 +51,9 @@ public class GithubClient {
             }
             page++;
         }
+        if(!redisService.hasKey(accessToken)){
+            redisService.set(accessToken,all,500L);
+        }
         return all;
     }
 
@@ -76,6 +84,15 @@ public class GithubClient {
                 .uri("/repos/{owner}/{repo}/git/trees/{branch}?recursive=1",owner,repo,branch)
                 .retrieve()
                 .body(new ParameterizedTypeReference<Map<String,Object>>() {});
+    }
+
+    public List<EmailBody> fetchEmail(String accessToken){
+        return commonUtils.getRestClient(accessToken)
+                .get()
+                .uri("/user/emails")
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<EmailBody>>() {});
+
     }
 
 

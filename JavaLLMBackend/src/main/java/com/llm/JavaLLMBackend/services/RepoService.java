@@ -29,12 +29,22 @@ public class RepoService {
     @Autowired
     private UsersServices userService;
 
+    @Autowired
+    private RedisService redisService;
+
     @Transactional
     public List<RepoResponse> syncAndListRepos(UUID userId){
+        Long startTime = System.currentTimeMillis();
         UserEntity user = userService.getUser(userId);
         String token = userService.decryptAccessToken(user);
-        List<Map<String,Object>> remoteRepos = githubClient.fetchUserRepos(token);
-
+        List<Map<String,Object>> remoteRepos = new ArrayList<>();
+        if(redisService.hasKey(token)){
+            remoteRepos = redisService.get(token,List.class);
+            System.out.println("Returned Data From the Redis in " + (System.currentTimeMillis() - startTime) + " ms");
+        }
+        else {
+            remoteRepos = githubClient.fetchUserRepos(token);
+        }
         List<RepositoryEntity> saved = new ArrayList<>();
 
         remoteRepos.stream().forEach(map -> {
